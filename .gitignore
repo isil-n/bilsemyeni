@@ -1,0 +1,12 @@
+# Git'e gönderilmeyecek gizli ortam değişkenleri, bağımlılıklar ve geçici dosyaları listeler.
+
+.env
+.env.local
+.env.*.local
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
+yerel_veritabani.sqlite
+*.lnk
