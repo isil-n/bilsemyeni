@@ -118,7 +118,7 @@ export function puanlariDogrula(hamPuanlar, aktifKriterler) {
  */
 export async function geminiDegerlendir({ systemInstruction, userText, aktifKriterler }) {
   const apiKey = ortamDegiskeniAl("GEMINI_API_KEY");
-  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const govde = JSON.stringify({
@@ -195,4 +195,30 @@ export function govdeOku(req) {
     }
   }
   return req.body;
+}
+
+/**
+ * Öğrenciyi veritabanında arar; yoksa bu numarayı otomatik olarak 'oyun' grubunda oluşturur.
+ * Böylece öğretmenin her öğrenci için önceden tek tek SQL kaydı açmasına gerek kalmaz.
+ */
+export async function ogrenciBulVeyaOlustur(kod) {
+  const bulunan = await sb(
+    `ogrenciler?kod=eq.${encodeURIComponent(kod)}&select=kod,grup,level,toplam_puan,rozetler,on_test_tamam,son_test_tamam`
+  );
+  if (bulunan && bulunan.length > 0) return bulunan[0];
+
+  const olusturulan = await sb("ogrenciler", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ kod, grup: "oyun", level: 1 }),
+  });
+  return (olusturulan && olusturulan[0]) || {
+    kod,
+    grup: "oyun",
+    level: 1,
+    toplam_puan: 0,
+    rozetler: [],
+    on_test_tamam: false,
+    son_test_tamam: false,
+  };
 }

@@ -1,8 +1,13 @@
-// Bu dosya öğrencinin seviyesine uygun oyun görevlerini veya
-// öğretmen bağlantısıyla açılan ön/son test görevlerini döndürür.
+// Bu dosya 8 aşamalı oyun görevlerini (kilit ve tamamlanma durumuyla birlikte)
+// veya ön/son test görevlerini döndürür.
 
-import { GOREVLER, LEVELLER, TEST_GOREVLERI } from "./_gorevler.js";
-import { ServisHatasi, kodDogrula, sb } from "./_yardimci.js";
+import {
+  GECIS_KURALI,
+  GOREVLER,
+  TEST_GOREVLERI,
+  asamaDurumunuHesapla,
+} from "./_gorevler.js";
+import { ServisHatasi, kodDogrula, ogrenciBulVeyaOlustur, sb } from "./_yardimci.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -11,8 +16,6 @@ export default async function handler(req, res) {
 
   try {
     const mod = req.query?.mod;
-
-    // Ön veya son test görevleri isteniyorsa (oyun görevlerinden tamamen ayrıdır)
     if (mod === "on" || mod === "son") {
       return res.status(200).json({
         mod,
@@ -25,29 +28,29 @@ export default async function handler(req, res) {
       return res.status(400).json({ hata: "Öğrenci kodu 1, 2, 3 gibi yalnızca rakam olmalı." });
     }
 
-    const ogrenciler = await sb(
-      `ogrenciler?kod=eq.${encodeURIComponent(kod)}&select=kod,grup,level`
-    );
-    if (!ogrenciler || ogrenciler.length === 0) {
-      return res.status(404).json({ hata: "Öğrenci kodu bulunamadı. Kodunu kontrol et." });
-    }
-
-    const ogrenci = ogrenciler[0];
+    const ogrenci = await ogrenciBulVeyaOlustur(kod);
     if (ogrenci.grup !== "oyun") {
       return res.status(403).json({ hata: "Bu ekran yalnızca eğitim grubu öğrencileri içindir." });
     }
 
-    const level = ogrenci.level || 1;
-    const levelBilgi = LEVELLER[level] || LEVELLER[1];
+    const denemeler = await sb(
+      `denemeler?kod=eq.${encodeURIComponent(kod)}&select=gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit`
+    );
+    const durum = asamaDurumunuHesapla(denemeler);
 
-    // Öğrencinin mevcut sınıfına ait görevler (ve önceki sınıflara göz atmak isterse açık olanlar)
-    const gorevler = Object.values(GOREVLER).filter((g) => g.level === level);
+    const gorevler = Object.values(GOREVLER).map((g) => {
+      const enIyiPuan = durum.enIyiPuanlar[g.id] || 0;
+      return {
+        ...g,
+        en_iyi_puan: enIyiPuan,
+        tamamlandi: enIyiPuan >= GECIS_KURALI.minDenemePuani,
+        kilitli: g.asama > durum.acikAsama,
+      };
+    });
 
     return res.status(200).json({
-      level,
-      level_baslik: levelBilgi.baslik,
-      level_aciklama: levelBilgi.aciklama,
-      aktif_kriterler: levelBilgi.kriterler,
+      acik_asama: durum.acikAsama,
+      gecis_puani: GECIS_KURALI.minDenemePuani,
       gorevler,
     });
   } catch (err) {

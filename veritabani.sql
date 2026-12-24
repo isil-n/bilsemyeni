@@ -14,6 +14,15 @@ create table if not exists public.ogrenciler (
   olusturma timestamptz not null default now()
 );
 
+-- Eski prototipten kalan ogrenciler tablosu varsa eksik kolonları güvenle ekle
+alter table public.ogrenciler add column if not exists grup text not null default 'oyun';
+alter table public.ogrenciler add column if not exists level integer not null default 1;
+alter table public.ogrenciler add column if not exists toplam_puan integer not null default 0;
+alter table public.ogrenciler add column if not exists rozetler text[] not null default '{}';
+alter table public.ogrenciler add column if not exists on_test_tamam boolean not null default false;
+alter table public.ogrenciler add column if not exists son_test_tamam boolean not null default false;
+alter table public.ogrenciler add column if not exists olusturma timestamptz not null default now();
+
 -- 2. Oyun içi denemeler tablosu
 create table if not exists public.denemeler (
   id bigint generated always as identity primary key,

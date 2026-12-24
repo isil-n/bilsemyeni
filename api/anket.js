@@ -1,7 +1,7 @@
-// Bu dosya ön test öncesinde öğrencinin anonim yapay zekâ kullanım alışkanlıkları
-// anketini doğrular ve veritabanındaki anket_yanitlari tablosuna kaydeder.
+// Bu dosya ön test başındaki yapay zekâ kullanım anketini ve son test sonundaki
+// "bu çalışma katkı sağladı mı?" değerlendirme anketini doğrular ve kaydeder.
 
-import { ServisHatasi, govdeOku, kodDogrula, sb } from "./_yardimci.js";
+import { ServisHatasi, govdeOku, kodDogrula, ogrenciBulVeyaOlustur, sb } from "./_yardimci.js";
 
 function metinSec(deger, max = 200) {
   if (typeof deger !== "string") return "";
@@ -14,6 +14,13 @@ export default async function handler(req, res) {
       const kod = kodDogrula(req.query?.kod);
       if (!kod) {
         return res.status(400).json({ hata: "Öğrenci kodu 1, 2, 3 gibi yalnızca rakam olmalı." });
+      }
+      const tur = req.query?.tur === "son" ? "son" : "on";
+      if (tur === "son") {
+        const kayit = await sb(
+          `testler?kod=eq.${encodeURIComponent(kod)}&tur=eq.son&gorev_id=eq.son_anket&select=id&limit=1`
+        );
+        return res.status(200).json({ tamamlandi: Boolean(kayit && kayit.length > 0) });
       }
       const kayit = await sb(`anket_yanitlari?kod=eq.${encodeURIComponent(kod)}&select=id&limit=1`);
       return res.status(200).json({ tamamlandi: Boolean(kayit && kayit.length > 0) });
@@ -38,14 +45,46 @@ export default async function handler(req, res) {
       return res.status(400).json({ hata: "Öğrenci kodu 1, 2, 3 gibi yalnızca rakam olmalı." });
     }
 
-    const ogrenciler = await sb(`ogrenciler?kod=eq.${encodeURIComponent(kod)}&select=kod`);
-    if (!ogrenciler || ogrenciler.length === 0) {
-      return res.status(404).json({ hata: "Öğrenci kodu bulunamadı. Kodunu kontrol et." });
+    await ogrenciBulVeyaOlustur(kod);
+
+    // Son test değerlendirme anketi
+    if (govde.tur === "son") {
+      const katki = metinSec(govde.katki_sagladi_mi, 100);
+      const etkili = metinSec(govde.etkili_kullanim, 100);
+      const faydali = metinSec(govde.en_faydali_bolum, 150);
+      if (!katki || !etkili || !faydali) {
+        return res.status(400).json({ hata: "Lütfen tüm soruları yanıtla." });
+      }
+
+      const mevcut = await sb(
+        `testler?kod=eq.${encodeURIComponent(kod)}&tur=eq.son&gorev_id=eq.son_anket&select=id&limit=1`
+      );
+      if (mevcut && mevcut.length > 0) {
+        return res.status(200).json({ mesaj: "Değerlendirme zaten kaydedilmiş." });
+      }
+
+      await sb("testler", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          kod,
+          tur: "son",
+          gorev_id: "son_anket",
+          prompt: JSON.stringify({
+            katki_sagladi_mi: katki,
+            etkili_kullanim: etkili,
+            en_faydali_bolum: faydali,
+            gorus: metinSec(govde.gorus, 500) || null,
+          }),
+        }),
+      });
+      return res.status(200).json({ mesaj: "Değerlendirme kaydedildi." });
     }
 
+    // Ön test yapay zekâ kullanım anketi
     const yas = Number(govde.yas);
-    if (!Number.isInteger(yas) || yas < 12 || yas > 22) {
-      return res.status(400).json({ hata: "Lütfen geçerli bir yaş (12-22) gir." });
+    if (!Number.isInteger(yas) || yas < 10 || yas > 18) {
+      return res.status(400).json({ hata: "Lütfen geçerli bir yaş (10-18) gir." });
     }
 
     const zorunluAlanlar = {

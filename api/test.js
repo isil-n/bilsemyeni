@@ -9,6 +9,7 @@ import {
   geminiDegerlendir,
   govdeOku,
   kodDogrula,
+  ogrenciBulVeyaOlustur,
   promptDogrula,
   sb,
 } from "./_yardimci.js";
@@ -45,12 +46,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ hata: "Komut 3 ile 1000 karakter arasında olmalı." });
     }
 
-    const ogrenciler = await sb(
-      `ogrenciler?kod=eq.${encodeURIComponent(kod)}&select=kod,on_test_tamam,son_test_tamam`
-    );
-    if (!ogrenciler || ogrenciler.length === 0) {
-      return res.status(404).json({ hata: "Öğrenci kodu bulunamadı. Kodunu kontrol et." });
-    }
+    await ogrenciBulVeyaOlustur(kod);
 
     // Aynı öğrencinin aynı test görevini tekrar göndermesini engelle
     const mevcutKayit = await sb(

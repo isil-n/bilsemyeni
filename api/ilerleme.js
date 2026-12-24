@@ -1,13 +1,12 @@
-// Bu dosya öğrencinin mevcut levelını, toplam puanını, rozetlerini,
-// son denemelerini ve kriter bazlı ortalamalarını döndürür.
+// Bu dosya öğrencinin ön/son test durumunu, açık aşamasını,
+// başarı puanını, rozetlerini ve son denemelerini döndürür.
 
 import {
-  LEVELLER,
+  GECIS_KURALI,
   ROZET_TANIMLARI,
-  SEVIYE_ATLAMA_KURALI,
-  kayitOrtalamasi,
+  asamaDurumunuHesapla,
 } from "./_gorevler.js";
-import { ServisHatasi, TUM_KRITERLER, kodDogrula, sb } from "./_yardimci.js";
+import { ServisHatasi, TUM_KRITERLER, kodDogrula, ogrenciBulVeyaOlustur, sb } from "./_yardimci.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -20,22 +19,18 @@ export default async function handler(req, res) {
       return res.status(400).json({ hata: "Öğrenci kodu 1, 2, 3 gibi yalnızca rakam olmalı." });
     }
 
-    const ogrenciler = await sb(
-      `ogrenciler?kod=eq.${encodeURIComponent(kod)}&select=kod,grup,level,toplam_puan,rozetler,on_test_tamam,son_test_tamam`
-    );
-    if (!ogrenciler || ogrenciler.length === 0) {
-      return res.status(404).json({ hata: "Öğrenci kodu bulunamadı. Kodunu kontrol et." });
-    }
+    const ogrenci = await ogrenciBulVeyaOlustur(kod);
 
-    const ogrenci = ogrenciler[0];
-    const level = ogrenci.level || 1;
-    const levelBilgi = LEVELLER[level] || LEVELLER[1];
+    const [denemeler, anketKaydi, sonAnketKaydi] = await Promise.all([
+      sb(
+        `denemeler?kod=eq.${encodeURIComponent(kod)}&order=olusturma.desc&limit=100&select=id,level,gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit,olusturma`
+      ),
+      sb(`anket_yanitlari?kod=eq.${encodeURIComponent(kod)}&select=id&limit=1`),
+      sb(`testler?kod=eq.${encodeURIComponent(kod)}&tur=eq.son&gorev_id=eq.son_anket&select=id&limit=1`),
+    ]);
 
-    const denemeler = await sb(
-      `denemeler?kod=eq.${encodeURIComponent(kod)}&order=olusturma.desc&limit=50&select=id,level,gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit,olusturma`
-    );
+    const durum = asamaDurumunuHesapla(denemeler);
 
-    // Kriter bazlı genel ortalamalar
     const kriterOrtalamalari = {};
     for (const k of TUM_KRITERLER) {
       const degerler = (denemeler || [])
@@ -47,35 +42,25 @@ export default async function handler(req, res) {
           : null;
     }
 
-    // Mevcut level'daki son 3 deneme ilerlemesi
-    const buLevelDenemeleri = (denemeler || []).filter((d) => d.level === level);
-    const sonUc = buLevelDenemeleri.slice(0, SEVIYE_ATLAMA_KURALI.minDeneme);
-    const sonUcOrtalama =
-      sonUc.length > 0
-        ? Math.round((sonUc.reduce((acc, d) => acc + kayitOrtalamasi(d), 0) / sonUc.length) * 100) / 100
-        : 0;
-
     return res.status(200).json({
       kod: ogrenci.kod,
       grup: ogrenci.grup,
-      level,
-      level_baslik: levelBilgi.baslik,
-      level_aciklama: levelBilgi.aciklama,
-      aktif_kriterler: levelBilgi.kriterler,
+      acik_asama: durum.acikAsama,
+      toplam_asama: GECIS_KURALI.toplamAsama,
+      tamamlanan_sayisi: durum.tamamlananSayisi,
+      tumu_tamam: durum.tumuTamam,
+      basari_puani: durum.basariPuani,
+      gecis_puani: GECIS_KURALI.minDenemePuani,
       toplam_puan: ogrenci.toplam_puan || 0,
       rozetler: (ogrenci.rozetler || []).map((id) => ({
         id,
         ...(ROZET_TANIMLARI[id] || { ad: id, aciklama: "" }),
       })),
+      anket_tamam: Boolean(anketKaydi && anketKaydi.length > 0),
       on_test_tamam: Boolean(ogrenci.on_test_tamam),
       son_test_tamam: Boolean(ogrenci.son_test_tamam),
+      son_anket_tamam: Boolean(sonAnketKaydi && sonAnketKaydi.length > 0),
       kriter_ortalamalari: kriterOrtalamalari,
-      level_ilerleme: {
-        yapilan_deneme: buLevelDenemeleri.length,
-        gereken_deneme: SEVIYE_ATLAMA_KURALI.minDeneme,
-        son_uc_ortalama: sonUcOrtalama,
-        hedef_ortalama: SEVIYE_ATLAMA_KURALI.minOrtalama,
-      },
       son_denemeler: (denemeler || []).slice(0, 10),
     });
   } catch (err) {
