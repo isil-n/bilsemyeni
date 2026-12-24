@@ -72,6 +72,9 @@ export const GOREVLER = {
   },
 };
 
+// Ön/son testler artık A4 kâğıdıyla toplandığı için boş bırakılmıştır (eski api/test.js import uyumu için).
+export const TEST_GOREVLERI = { on: [], son: [] };
+
 export const ROZET_TANIMLARI = {
   ilk_adim: { ad: "İlk Adım", aciklama: "İlk prompt değerlendirmeni tamamladın." },
   rol_ustasi: { ad: "Rol Ustası", aciklama: "Rol kriterinden tam puan (5/5) aldın." },
