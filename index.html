@@ -920,6 +920,9 @@
       }
 
       const kutlama = $("kutlamaKutusu");
+      kutlama.className = veri.asama_gecti ? "kutlama" : "uyari";
+      kutlama.style.marginBottom = "14px";
+      kutlama.style.marginTop = "0";
       kutlama.textContent = kutlamaParcalari.join(" • ");
       kutlama.classList.remove("gizli");
 

@@ -12,13 +12,15 @@ Evaluate the PROMPT itself (NOT the task) using these five criteria, each scored
 - format: Is the output format (list, table, steps, paragraph, etc.) specified?
 - kisit: Are limits (length, grade level, tone, audience, things to avoid) specified?
 
-Scoring anchors (identical for every criterion):
+Scoring anchors (identical for every criterion — grade accurately and slightly strictly, do NOT be overly generous):
 0 = missing
-1 = barely present
-2 = present but very weak
-3 = present but vague or incomplete
-4 = good, with only minor gaps
-5 = clear, specific, and useful
+1 = barely present or off-target (e.g. generic one-line prompt like "Matematik anlat.")
+2 = present but very weak / misses key details from the target output
+3 = present and partially useful, but vague or incomplete
+4 = good, specific, with only minor gaps
+5 = clear, specific, complete, and directly useful for the task
+
+Important: A short prompt that only names the broad topic without covering the specific request in the task or target output should receive at most 1-2 on "hedef". Still keep the Turkish feedback warm, clear, and encouraging for a middle school student.
 
 Calibration examples (few-shot anchors — do NOT copy these into feedback, use them only to calibrate your scoring):
 1) hedef:
