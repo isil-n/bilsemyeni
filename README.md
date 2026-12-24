@@ -1,6 +1,6 @@
 <!-- Bu dosya projenin tam kurulum, kullanım, test ve bilimsel araştırma öncesi etik/izin kontrol listesini içerir. -->
 
-# Yapay Zekâ Akademisi — Prompt Yazma E-Öğrenme Platformu
+# Prompt Atölyesi — Prompt Yazma E-Öğrenme Platformu
 
 Lise öğrencilerine yapay zekâya etkili, açık ve amaca uygun komut (**prompt**) yazma becerisi kazandıran, oyunlaştırılmış e-öğrenme ve **TÜBİTAK 2204-A** araştırma platformu.
 
@@ -38,7 +38,7 @@ Vercel projenin **Settings > Environment Variables** bölümüne şu değişkenl
 - `SUPABASE_URL`: `https://proje-kimligin.supabase.co` *(sonunda `/` olmamalı)*
 - `SUPABASE_SERVICE_KEY`: Supabase **Secret** anahtarı (`sb_secret_...`) veya **service_role** anahtarı (`eyJ...`). *(`anon`/`publishable` anahtarı kullanma.)*
 - `GEMINI_API_KEY`: Google AI Studio API anahtarı.
-- `GEMINI_MODEL` *(isteğe bağlı)*: Varsayılan `gemini-2.5-flash`.
+- `GEMINI_MODEL` *(isteğe bağlı)*: Varsayılan `gemini-3.5-flash-lite`.
 - `ADMIN_TOKEN`: Veri dışa aktarımı için uzun, rastgele bir parola.
 
 ### 3. GitHub ve Vercel Yayını
