@@ -1,10 +1,8 @@
-// Bu dosya 8 aşamalı oyun görevlerini (kilit ve tamamlanma durumuyla birlikte)
-// veya ön/son test görevlerini döndürür.
+// Bu dosya 5 aşamalı prompt geliştirme görevlerini (kilit ve tamamlanma durumuyla birlikte) döndürür.
 
 import {
   GECIS_KURALI,
   GOREVLER,
-  TEST_GOREVLERI,
   asamaDurumunuHesapla,
 } from "./_gorevler.js";
 import { ServisHatasi, kodDogrula, ogrenciBulVeyaOlustur, sb } from "./_yardimci.js";
@@ -15,14 +13,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const mod = req.query?.mod;
-    if (mod === "on" || mod === "son") {
-      return res.status(200).json({
-        mod,
-        gorevler: TEST_GOREVLERI[mod],
-      });
-    }
-
     const kod = kodDogrula(req.query?.kod);
     if (!kod) {
       return res.status(400).json({ hata: "Öğrenci kodu 1, 2, 3 gibi yalnızca rakam olmalı." });

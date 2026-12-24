@@ -1,6 +1,6 @@
 <!-- Bu dosya Prompt Atölyesi'nin ortaokul seviyesine uygun, açık renkli tek sayfa arayüzüdür:
-     giriş, zorunlu ön test (anket + 3 soru), 8 aşamalı kilitli uygulama (5 hedef çıktı + 3 prompt düzeltme),
-     toplam başarı puanı ve son test (3 soru + katkı anketi) akışını yönetir. -->
+     giriş, 5 aşamalı kilitli prompt geliştirme (zayıf prompt + zayıf yanıt -> eksiği bulup düzeltme),
+     anlık yapay zekâ geri bildirimi ve toplam başarı puanı ekranlarını içerir. -->
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -116,7 +116,7 @@
   .durum-kilit { background: #e2e8f0; color: #475569; }
   label { display: block; font-weight: 600; margin: 12px 0 6px; }
   label:first-child { margin-top: 0; }
-  input, select, textarea {
+  input, textarea {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--cizgi);
@@ -125,11 +125,11 @@
     color: var(--yazi);
     font: inherit;
   }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
     outline: 3px solid var(--ana);
     outline-offset: 2px;
   }
-  textarea { min-height: 125px; resize: vertical; }
+  textarea { min-height: 130px; resize: vertical; }
   .sayac-satiri {
     display: flex;
     justify-content: space-between;
@@ -145,14 +145,6 @@
     padding: 12px 14px;
     border-radius: 8px;
     margin-top: 8px;
-  }
-  .hedef-kutusu {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-top: 10px;
-    font-size: 0.94rem;
   }
   .zayif-kutu {
     background: #fff7ed;
@@ -208,12 +200,8 @@
     border: 1.5px solid var(--ana);
   }
   button.tekrar:hover:not(:disabled) { background: var(--ana-acik); }
-  button.basari-btn {
-    background: #059669;
-  }
-  button.basari-btn:hover:not(:disabled) {
-    background: #047857;
-  }
+  button.basari-btn { background: #059669; }
+  button.basari-btn:hover:not(:disabled) { background: #047857; }
   .hata {
     color: var(--hata);
     background: var(--hata-bg);
@@ -234,7 +222,7 @@
 <body>
 <main>
   <h1>Prompt Atölyesi</h1>
-  <p class="alt" id="sayfaAltBaslik">Ortaokul öğrencileri için adım adım etkili prompt yazma eğitimi</p>
+  <p class="alt">Verilen örnekteki eksikleri fark et, promptunu yaz ve yapay zekâ geri bildirimleriyle geliştir.</p>
 
   <!-- 1) Giriş Ekranı -->
   <section class="kart" id="girisEkrani">
@@ -250,167 +238,12 @@
     <p class="hata gizli" id="girisHata" role="alert"></p>
   </section>
 
-  <!-- 2) Ön Test Anketi -->
-  <section class="kart gizli" id="anketEkrani">
-    <div class="ust-bar">
-      <h2>1. Adım: Yapay Zekâ Kullanım Anketi</h2>
-      <button type="button" class="ikincil" id="anketCikisButon">Numara Değiştir</button>
-    </div>
-    <p style="margin-top: 0; color: var(--soluk); font-size: 0.92rem;">
-      Uygulamaya başlamadan önce yapay zekâyı nasıl kullandığınla ilgili bu kısa soruları yanıtla. Ad-soyad gibi kişisel bilgiler istenmez.
-    </p>
-    <form id="anketForm">
-      <label for="anketYas">1. Yaşınız</label>
-      <input id="anketYas" type="number" min="10" max="18" placeholder="Örn: 12" required>
-
-      <label for="anketSiklik">2. Yapay zekâ kullanma sıklığınız</label>
-      <select id="anketSiklik" required>
-        <option value="">Seçiniz...</option>
-        <option value="Her gün">Her gün</option>
-        <option value="Haftada birkaç kez">Haftada birkaç kez</option>
-        <option value="Ayda birkaç kez">Ayda birkaç kez</option>
-        <option value="Nadiren / Hiç">Nadiren / Hiç</option>
-      </select>
-
-      <label for="anketAlan">3. Yapay zekâyı en çok hangi alanda kullanıyorsunuz?</label>
-      <select id="anketAlan" required>
-        <option value="">Seçiniz...</option>
-        <option value="Ders çalışma ve ödev">Ders çalışma ve ödev</option>
-        <option value="Bilgi araştırma">Bilgi araştırma</option>
-        <option value="Kodlama ve teknoloji">Kodlama ve teknoloji</option>
-        <option value="Metin / içerik oluşturma">Metin / içerik oluşturma</option>
-        <option value="Günlük yaşam ve eğlence">Günlük yaşam ve eğlence</option>
-        <option value="Kullanmıyorum">Kullanmıyorum</option>
-      </select>
-
-      <label for="anketTercih">4. Tercih ettiğiniz yapay zekâ hangisidir?</label>
-      <select id="anketTercih" required>
-        <option value="">Seçiniz...</option>
-        <option value="ChatGPT">ChatGPT</option>
-        <option value="Gemini">Gemini</option>
-        <option value="Copilot">Copilot</option>
-        <option value="Claude">Claude</option>
-        <option value="Diğer / Yok">Diğer / Yok</option>
-      </select>
-
-      <label for="anketSoruSayisi">5. Yapay zekâdan istediğiniz yanıtı almak için ortalama kaç soru sormanız gerekiyor?</label>
-      <select id="anketSoruSayisi" required>
-        <option value="">Seçiniz...</option>
-        <option value="1 soru yeterli oluyor">1 soru yeterli oluyor</option>
-        <option value="2-3 soru">2-3 soru</option>
-        <option value="4-5 soru">4-5 soru</option>
-        <option value="5'ten fazla">5'ten fazla</option>
-      </select>
-
-      <label for="anketBaglam">6. Yapay zekâ kullanırken istediğiniz yanıtı alabilmek için ek bilgi veya bağlam sağlama ihtiyacı hissediyor musunuz?</label>
-      <select id="anketBaglam" required>
-        <option value="">Seçiniz...</option>
-        <option value="Her zaman">Her zaman</option>
-        <option value="Sıklıkla">Sıklıkla</option>
-        <option value="Bazen">Bazen</option>
-        <option value="Nadiren / Hiç">Nadiren / Hiç</option>
-      </select>
-
-      <label for="anketBeklenti">7. İhtiyacınızı tam olarak ifade edemediğinizden dolayı beklentinizi karşılamayan yanıtlarla ne sıklıkla karşılaşıyorsunuz?</label>
-      <select id="anketBeklenti" required>
-        <option value="">Seçiniz...</option>
-        <option value="Her zaman">Her zaman</option>
-        <option value="Sıklıkla">Sıklıkla</option>
-        <option value="Bazen">Bazen</option>
-        <option value="Nadiren / Hiç">Nadiren / Hiç</option>
-      </select>
-
-      <label for="anketSonlandirma">8. Yapay zekânın verdiği yanıtı yetersiz bulduğunuz için konuşmayı sonlandırdığınız oluyor mu?</label>
-      <select id="anketSonlandirma" required>
-        <option value="">Seçiniz...</option>
-        <option value="Sık sık">Sık sık</option>
-        <option value="Bazen">Bazen</option>
-        <option value="Nadiren">Nadiren</option>
-        <option value="Hiç">Hiç</option>
-      </select>
-
-      <label for="anketEkstra">9. Eklemek istediğiniz ekstra bir şey var mı? (İsteğe bağlı)</label>
-      <textarea id="anketEkstra" maxlength="500" placeholder="Görüşünü kısaca yazabilirsin..." style="min-height: 75px;"></textarea>
-
-      <button type="submit" id="anketGonderButon">Anketi Kaydet ve Ön Test Sorularına Geç</button>
-    </form>
-    <p class="hata gizli" id="anketHata" role="alert"></p>
-  </section>
-
-  <!-- 3) Ön / Son Test Soruları -->
-  <section class="kart gizli" id="testEkrani" aria-live="polite">
-    <div class="ust-bar">
-      <strong id="testBaslik">Ön Test</strong>
-      <span id="testAdimEtiketi" style="color: var(--soluk); font-size: 0.9rem;"></span>
-    </div>
-    <p style="margin-top: 0; color: var(--soluk); font-size: 0.92rem;">
-      Bu bölümde puan veya ipucu gösterilmez. Her görev için en iyi komutunu yazıp gönder.
-    </p>
-    <div class="gorev-kutusu" id="testGorevMetni"></div>
-
-    <label for="testPromptKutusu">Yapay zekâya vereceğin komut (prompt)</label>
-    <textarea id="testPromptKutusu" maxlength="1000" placeholder="Komutunu buraya yaz..."></textarea>
-    <div class="sayac-satiri">
-      <span>En az 3, en fazla 1000 karakter</span>
-      <span id="testKarakterSayaci">1000 karakter kaldı</span>
-    </div>
-    <div class="uyari">Komutuna kişisel bilgi (ad, soyad, telefon, adres) yazma.</div>
-
-    <button type="button" id="testGonderButon">Yanıtı Kaydet ve İlerle</button>
-    <p class="hata gizli" id="testHata" role="alert"></p>
-    <div class="kutlama gizli" id="testBitisKutusu" style="margin-top: 14px; margin-bottom: 0;"></div>
-    <button type="button" class="basari-btn gizli" id="uygulamayaGecButon">Asıl Uygulamaya Geç →</button>
-  </section>
-
-  <!-- 4) Son Test Değerlendirme Anketi -->
-  <section class="kart gizli" id="sonAnketEkrani">
-    <h2>Son Değerlendirme Soruları</h2>
-    <p style="margin-top: 0; color: var(--soluk); font-size: 0.92rem;">
-      Çalışmamızla ilgili kısa düşüncelerini paylaşarak araştırmayı tamamla.
-    </p>
-    <form id="sonAnketForm">
-      <label for="sonKatki">1. Bu çalışma prompt (komut) yazma becerine katkı sağladı mı?</label>
-      <select id="sonKatki" required>
-        <option value="">Seçiniz...</option>
-        <option value="Çok katkı sağladı">Çok katkı sağladı</option>
-        <option value="Kısmen katkı sağladı">Kısmen katkı sağladı</option>
-        <option value="Çok az katkı sağladı">Çok az katkı sağladı</option>
-        <option value="Katkı sağlamadı">Katkı sağlamadı</option>
-      </select>
-
-      <label for="sonEtkili">2. Yapay zekâyı artık daha etkili kullanabiliyor musun?</label>
-      <select id="sonEtkili" required>
-        <option value="">Seçiniz...</option>
-        <option value="Evet, çok daha iyi">Evet, çok daha iyi</option>
-        <option value="Evet, biraz daha iyi">Evet, biraz daha iyi</option>
-        <option value="Kararsızım">Kararsızım</option>
-        <option value="Hayır, değişmedi">Hayır, değişmedi</option>
-      </select>
-
-      <label for="sonFaydali">3. Uygulamada en çok hangi bölüm sana faydalı oldu?</label>
-      <select id="sonFaydali" required>
-        <option value="">Seçiniz...</option>
-        <option value="İstenilen cevaba göre prompt yazma (1-5. aşamalar)">İstenilen cevaba göre prompt yazma (1-5. aşamalar)</option>
-        <option value="Zayıf prompttaki eksiği bulup düzeltme (6-8. aşamalar)">Zayıf prompttaki eksiği bulup düzeltme (6-8. aşamalar)</option>
-        <option value="Yapay zekânın verdiği anlık geri bildirimler">Yapay zekânın verdiği anlık geri bildirimler</option>
-        <option value="Hepsi">Hepsi</option>
-      </select>
-
-      <label for="sonGorus">4. Eklemek istediğin bir görüş veya öneri var mı? (İsteğe bağlı)</label>
-      <textarea id="sonGorus" maxlength="500" placeholder="Düşüncelerini yazabilirsin..." style="min-height: 75px;"></textarea>
-
-      <button type="submit" id="sonAnketButon">Değerlendirmeyi Kaydet ve Bitir</button>
-    </form>
-    <p class="hata gizli" id="sonAnketHata" role="alert"></p>
-    <div class="kutlama gizli" id="sonBitisKutusu" style="margin-top: 14px; margin-bottom: 0;"></div>
-  </section>
-
-  <!-- 5) Ana Ekran (8 Aşamalı Uygulama) -->
+  <!-- 2) Ana Ekran (5 Aşamalı Uygulama) -->
   <section class="gizli" id="anaEkran">
     <div class="kart">
       <div class="ust-bar">
         <div>
-          <strong id="sinifBaslik">Eğitim Uygulaması</strong>
+          <strong>Atölye Aşamaları</strong>
           <div style="font-size: 0.9rem; color: var(--soluk);">Her aşamada en az 60 puan alarak bir sonraki aşamanın kilidini aç.</div>
         </div>
         <button type="button" class="ikincil" id="cikisButon">Numara Değiştir</button>
@@ -423,7 +256,7 @@
         </div>
         <div class="ozet-kutu">
           <div class="ozet-etiket">Tamamlanan</div>
-          <div class="ozet-deger" id="ozetTamamlanan">0 / 8</div>
+          <div class="ozet-deger" id="ozetTamamlanan">0 / 5</div>
         </div>
         <div class="ozet-kutu">
           <div class="ozet-etiket">Başarı Puanı</div>
@@ -436,7 +269,6 @@
       </div>
 
       <div class="kutlama gizli" id="mezunKutusu"></div>
-      <button type="button" class="basari-btn gizli" id="sonTesteGecButon">Son Teste Geç →</button>
 
       <h3>Rozetlerin</h3>
       <div class="rozet-listesi" id="rozetListesi"></div>
@@ -448,7 +280,7 @@
     </div>
   </section>
 
-  <!-- 6) Görev ve Sonuç Ekranı -->
+  <!-- 3) Görev ve Sonuç Ekranı -->
   <section class="gizli" id="gorevEkrani">
     <div class="kart">
       <div class="ust-bar">
@@ -458,18 +290,13 @@
 
       <div class="gorev-kutusu" id="gorevMetni"></div>
 
-      <div class="hedef-kutusu gizli" id="hedefCevapKutusu">
-        <strong>İstenilen Çıktı (Hedef Cevap):</strong>
-        <div id="hedefCevapMetni" style="margin-top: 4px;"></div>
-      </div>
-
-      <div class="zayif-kutu gizli" id="level4Kutusu">
+      <div class="zayif-kutu" id="zayifKutusu">
         <div><strong>Zayıf Prompt:</strong> <span id="zayifPromptMetni"></span></div>
         <div style="margin-top: 6px;"><strong>Yapay Zekânın Verdiği Zayıf Yanıt:</strong> <span id="zayifCevapMetni"></span></div>
       </div>
 
-      <label for="promptKutusu">Yapay zekâya vereceğin komut (prompt)</label>
-      <textarea id="promptKutusu" maxlength="1000" placeholder="Komutunu buraya yaz..."></textarea>
+      <label for="promptKutusu">Yeni komutun (prompt)</label>
+      <textarea id="promptKutusu" maxlength="1000" placeholder="Aynı durum için yapay zekâya vereceğin yeni komutu buraya yaz..."></textarea>
       <div class="sayac-satiri">
         <span>En az 3, en fazla 1000 karakter</span>
         <span id="karakterSayaci">1000 karakter kaldı</span>
@@ -508,16 +335,10 @@
     kisit: "Kısıt",
   };
 
-  const OTURUM_ANAHTARI = "yzAkademisiOgrenciKodu";
+  const OTURUM_ANAHTARI = "promptAtolyesiOgrenciKodu";
   const $ = (id) => document.getElementById(id);
 
-  const urlParam = new URLSearchParams(window.location.search);
-  const urlMod = urlParam.get("mod") === "on" || urlParam.get("mod") === "son" ? urlParam.get("mod") : null;
-
-  let aktifTestTuru = urlMod;
   let aktifGorev = null;
-  let testGorevleri = [];
-  let testSirasi = 0;
 
   function hataGoster(elemanId, mesaj) {
     const el = $(elemanId);
@@ -534,66 +355,40 @@
     }
   }
 
-  function sayaciGuncelle(inputId, sayacId) {
-    const kalan = 1000 - $(inputId).value.length;
-    $(sayacId).textContent = `${kalan} karakter kaldı`;
+  function sayaciGuncelle() {
+    const kalan = 1000 - $("promptKutusu").value.length;
+    $("karakterSayaci").textContent = `${kalan} karakter kaldı`;
   }
 
   function tumEkranlariGizle() {
     $("girisEkrani").classList.add("gizli");
-    $("anketEkrani").classList.add("gizli");
-    $("testEkrani").classList.add("gizli");
-    $("sonAnketEkrani").classList.add("gizli");
     $("anaEkran").classList.add("gizli");
     $("gorevEkrani").classList.add("gizli");
   }
 
-  async function akisiYonlendir(kod) {
-    const ilerlemeYanit = await fetch(`/api/ilerleme?kod=${encodeURIComponent(kod)}`);
+  async function oyunEkraniniYukle(kod) {
+    const [ilerlemeYanit, gorevlerYanit] = await Promise.all([
+      fetch(`/api/ilerleme?kod=${encodeURIComponent(kod)}`),
+      fetch(`/api/gorevler?kod=${encodeURIComponent(kod)}`),
+    ]);
+
     const ilerleme = await guvenliJsonOku(ilerlemeYanit);
-    if (!ilerlemeYanit.ok) throw new Error(ilerleme.hata || "Öğrenci bilgisi alınamadı.");
+    if (!ilerlemeYanit.ok) throw new Error(ilerleme.hata || "İlerleme alınamadı.");
 
-    if (urlMod === "son") {
-      await testModunuYukle(kod, "son", ilerleme);
-      return;
-    }
-
-    // Öğrenci henüz ön testi bitirmediyse önce zorunlu ön testi aç
-    if (urlMod === "on" || !ilerleme.on_test_tamam) {
-      await testModunuYukle(kod, "on", ilerleme);
-      return;
-    }
-
-    await oyunEkraniniYukle(kod, ilerleme);
-  }
-
-  async function oyunEkraniniYukle(kod, hazirIlerleme = null) {
-    let ilerleme = hazirIlerleme;
-    if (!ilerleme) {
-      const y = await fetch(`/api/ilerleme?kod=${encodeURIComponent(kod)}`);
-      ilerleme = await guvenliJsonOku(y);
-      if (!y.ok) throw new Error(ilerleme.hata || "İlerleme alınamadı.");
-    }
-
-    const gorevlerYanit = await fetch(`/api/gorevler?kod=${encodeURIComponent(kod)}`);
     const gorevVeri = await guvenliJsonOku(gorevlerYanit);
     if (!gorevlerYanit.ok) throw new Error(gorevVeri.hata || "Görevler alınamadı.");
 
-    $("sayfaAltBaslik").textContent = "Ortaokul öğrencileri için adım adım etkili prompt yazma eğitimi";
     $("ozetKod").textContent = ilerleme.kod;
     $("ozetTamamlanan").textContent = `${ilerleme.tamamlanan_sayisi} / ${ilerleme.toplam_asama}`;
     $("ozetBasariPuani").textContent = `${ilerleme.basari_puani} / 100`;
     $("ozetPuan").textContent = String(ilerleme.toplam_puan);
 
     const mezun = $("mezunKutusu");
-    const sonBtn = $("sonTesteGecButon");
     if (ilerleme.tumu_tamam) {
-      mezun.textContent = `Tebrikler! 8 aşamayı da tamamladın. Toplam Başarı Puanın: ${ilerleme.basari_puani} / 100. Şimdi son testi çözebilirsin!`;
+      mezun.textContent = `Tebrikler! 5 aşamayı da başarıyla tamamladın. Toplam Başarı Puanın: ${ilerleme.basari_puani} / 100.`;
       mezun.classList.remove("gizli");
-      sonBtn.classList.toggle("gizli", ilerleme.son_test_tamam && ilerleme.son_anket_tamam);
     } else {
       mezun.classList.add("gizli");
-      sonBtn.classList.add("gizli");
     }
 
     const rozetKutu = $("rozetListesi");
@@ -660,92 +455,14 @@
     $("sonrakiAsamayaDonButon").classList.add("gizli");
     $("seciliGorevBaslik").textContent = gorev.baslik;
     $("gorevMetni").textContent = gorev.metin;
-
-    const direktMi = gorev.tip === "direkt" && gorev.beklenenCevap;
-    $("hedefCevapKutusu").classList.toggle("gizli", !direktMi);
-    if (direktMi) {
-      $("hedefCevapMetni").textContent = gorev.beklenenCevap;
-    }
-
-    const duzeltMi = gorev.tip === "duzelt" && gorev.zayifPrompt && gorev.zayifCevap;
-    $("level4Kutusu").classList.toggle("gizli", !duzeltMi);
-    if (duzeltMi) {
-      $("zayifPromptMetni").textContent = gorev.zayifPrompt;
-      $("zayifCevapMetni").textContent = gorev.zayifCevap;
-    }
+    $("zayifPromptMetni").textContent = gorev.zayifPrompt || "";
+    $("zayifCevapMetni").textContent = gorev.zayifCevap || "";
 
     $("promptKutusu").value = "";
-    sayaciGuncelle("promptKutusu", "karakterSayaci");
+    sayaciGuncelle();
     tumEkranlariGizle();
     $("gorevEkrani").classList.remove("gizli");
     $("promptKutusu").focus();
-  }
-
-  async function testModunuYukle(kod, tur, ilerleme) {
-    aktifTestTuru = tur;
-    $("sayfaAltBaslik").textContent = tur === "on" ? "1. Adım: Ön Test" : "Son Adım: Son Test";
-    $("testBaslik").textContent = tur === "on" ? "Ön Test" : "Son Test";
-
-    if (tur === "on" && !ilerleme.anket_tamam) {
-      tumEkranlariGizle();
-      $("anketEkrani").classList.remove("gizli");
-      return;
-    }
-
-    if (tur === "son" && ilerleme.son_test_tamam) {
-      if (!ilerleme.son_anket_tamam) {
-        tumEkranlariGizle();
-        $("sonAnketEkrani").classList.remove("gizli");
-        return;
-      }
-      tumEkranlariGizle();
-      $("testEkrani").classList.remove("gizli");
-      testGorevleri = [];
-      testSirasi = 0;
-      testAdiminiGoster();
-      return;
-    }
-
-    const yanit = await fetch(`/api/gorevler?mod=${encodeURIComponent(tur)}`);
-    const veri = await guvenliJsonOku(yanit);
-    if (!yanit.ok) throw new Error(veri.hata || "Test görevleri yüklenemedi.");
-
-    testGorevleri = veri.gorevler || [];
-    testSirasi = 0;
-    testAdiminiGoster();
-    tumEkranlariGizle();
-    $("testEkrani").classList.remove("gizli");
-  }
-
-  function testAdiminiGoster() {
-    hataGoster("testHata", "");
-    $("testBitisKutusu").classList.add("gizli");
-    $("uygulamayaGecButon").classList.add("gizli");
-
-    if (testSirasi >= testGorevleri.length) {
-      if (aktifTestTuru === "son") {
-        tumEkranlariGizle();
-        $("sonAnketEkrani").classList.remove("gizli");
-        return;
-      }
-      $("testAdimEtiketi").textContent = "Tamamlandı";
-      $("testGorevMetni").textContent = "Ön test görevlerini tamamladın!";
-      $("testPromptKutusu").classList.add("gizli");
-      $("testGonderButon").classList.add("gizli");
-      $("testBitisKutusu").textContent = "Harika! Ön test yanıtların kaydedildi. Şimdi asıl uygulamaya geçebilirsin.";
-      $("testBitisKutusu").classList.remove("gizli");
-      $("uygulamayaGecButon").classList.remove("gizli");
-      return;
-    }
-
-    $("testPromptKutusu").classList.remove("gizli");
-    $("testGonderButon").classList.remove("gizli");
-    const g = testGorevleri[testSirasi];
-    $("testAdimEtiketi").textContent = `${testSirasi + 1} / ${testGorevleri.length}`;
-    $("testGorevMetni").textContent = g.metin;
-    $("testPromptKutusu").value = "";
-    sayaciGuncelle("testPromptKutusu", "testKarakterSayaci");
-    $("testPromptKutusu").focus();
   }
 
   $("girisForm").addEventListener("submit", async (e) => {
@@ -761,7 +478,7 @@
     buton.textContent = "Kontrol ediliyor...";
     try {
       sessionStorage.setItem(OTURUM_ANAHTARI, kod);
-      await akisiYonlendir(kod);
+      await oyunEkraniniYukle(kod);
     } catch (err) {
       sessionStorage.removeItem(OTURUM_ANAHTARI);
       hataGoster("girisHata", err.message || "Giriş yapılamadı.");
@@ -771,15 +488,12 @@
     }
   });
 
-  function cikisYap() {
+  $("cikisButon").addEventListener("click", () => {
     sessionStorage.removeItem(OTURUM_ANAHTARI);
     tumEkranlariGizle();
     $("girisEkrani").classList.remove("gizli");
     $("kodGirdisi").focus();
-  }
-
-  $("cikisButon").addEventListener("click", cikisYap);
-  $("anketCikisButon").addEventListener("click", cikisYap);
+  });
 
   $("anaEkranaDonButon").addEventListener("click", async () => {
     const kod = sessionStorage.getItem(OTURUM_ANAHTARI);
@@ -791,94 +505,11 @@
     if (kod) await oyunEkraniniYukle(kod);
   });
 
-  $("uygulamayaGecButon").addEventListener("click", async () => {
-    const kod = sessionStorage.getItem(OTURUM_ANAHTARI);
-    if (kod) await oyunEkraniniYukle(kod);
-  });
-
-  $("sonTesteGecButon").addEventListener("click", async () => {
-    const kod = sessionStorage.getItem(OTURUM_ANAHTARI);
-    if (!kod) return;
-    const y = await fetch(`/api/ilerleme?kod=${encodeURIComponent(kod)}`);
-    const ilerleme = await guvenliJsonOku(y);
-    await testModunuYukle(kod, "son", ilerleme);
-  });
-
-  $("promptKutusu").addEventListener("input", () => sayaciGuncelle("promptKutusu", "karakterSayaci"));
-  $("testPromptKutusu").addEventListener("input", () => sayaciGuncelle("testPromptKutusu", "testKarakterSayaci"));
+  $("promptKutusu").addEventListener("input", sayaciGuncelle);
 
   $("tekrarDeneButon").addEventListener("click", () => {
     $("promptKutusu").focus();
     $("promptKutusu").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-
-  $("anketForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    hataGoster("anketHata", "");
-    const kod = sessionStorage.getItem(OTURUM_ANAHTARI) || "";
-    const buton = $("anketGonderButon");
-    buton.disabled = true;
-    buton.textContent = "Kaydediliyor...";
-    try {
-      const yanit = await fetch("/api/anket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kod,
-          tur: "on",
-          yas: Number($("anketYas").value),
-          kullanim_sikligi: $("anketSiklik").value,
-          kullanim_alani: $("anketAlan").value,
-          tercih_yz: $("anketTercih").value,
-          ortalama_soru_sayisi: $("anketSoruSayisi").value,
-          ek_baglam_ihtiyaci: $("anketBaglam").value,
-          beklenti_karsilamama_sikligi: $("anketBeklenti").value,
-          konusma_sonlandirma: $("anketSonlandirma").value,
-          ekstra_gorus: $("anketEkstra").value.trim(),
-        }),
-      });
-      const veri = await guvenliJsonOku(yanit);
-      if (!yanit.ok) throw new Error(veri.hata || "Anket kaydedilemedi.");
-      await akisiYonlendir(kod);
-    } catch (err) {
-      hataGoster("anketHata", err.message || "Sunucuya ulaşılamadı.");
-    } finally {
-      buton.disabled = false;
-      buton.textContent = "Anketi Kaydet ve Ön Test Sorularına Geç";
-    }
-  });
-
-  $("sonAnketForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    hataGoster("sonAnketHata", "");
-    const kod = sessionStorage.getItem(OTURUM_ANAHTARI) || "";
-    const buton = $("sonAnketButon");
-    buton.disabled = true;
-    buton.textContent = "Kaydediliyor...";
-    try {
-      const yanit = await fetch("/api/anket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kod,
-          tur: "son",
-          katki_sagladi_mi: $("sonKatki").value,
-          etkili_kullanim: $("sonEtkili").value,
-          en_faydali_bolum: $("sonFaydali").value,
-          gorus: $("sonGorus").value.trim(),
-        }),
-      });
-      const veri = await guvenliJsonOku(yanit);
-      if (!yanit.ok) throw new Error(veri.hata || "Değerlendirme kaydedilemedi.");
-      $("sonAnketForm").classList.add("gizli");
-      $("sonBitisKutusu").textContent = "Teşekkürler! Tüm aşamaları ve son testi başarıyla tamamladın.";
-      $("sonBitisKutusu").classList.remove("gizli");
-    } catch (err) {
-      hataGoster("sonAnketHata", err.message || "Sunucuya ulaşılamadı.");
-    } finally {
-      buton.disabled = false;
-      buton.textContent = "Değerlendirmeyi Kaydet ve Bitir";
-    }
   });
 
   $("gonderButon").addEventListener("click", async () => {
@@ -906,7 +537,7 @@
 
       const kutlamaParcalari = [];
       if (veri.tumu_tamam) {
-        kutlamaParcalari.push(`Tebrikler! 8 aşamanın tamamını bitirdin. Toplam Başarı Puanın: ${veri.basari_puani} / 100.`);
+        kutlamaParcalari.push(`Tebrikler! 5 aşamanın tamamını bitirdin. Toplam Başarı Puanın: ${veri.basari_puani} / 100.`);
       } else if (veri.yeni_kilit_acildi) {
         kutlamaParcalari.push(`Harika! ${veri.deneme_puani} puan aldın ve Aşama ${veri.acik_asama} kilidi açıldı!`);
       } else if (veri.asama_gecti) {
@@ -962,42 +593,11 @@
     }
   });
 
-  $("testGonderButon").addEventListener("click", async () => {
-    hataGoster("testHata", "");
-    const kod = sessionStorage.getItem(OTURUM_ANAHTARI) || "";
-    const prompt = $("testPromptKutusu").value;
-    if (prompt.trim().length < 3) {
-      return hataGoster("testHata", "Lütfen en az 3 karakterlik bir komut yaz.");
-    }
-
-    const g = testGorevleri[testSirasi];
-    const buton = $("testGonderButon");
-    buton.disabled = true;
-    buton.textContent = "Kaydediliyor...";
-    try {
-      const yanit = await fetch("/api/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kod, tur: aktifTestTuru, gorevId: g.id, prompt }),
-      });
-      const veri = await guvenliJsonOku(yanit);
-      if (!yanit.ok) throw new Error(veri.hata || "Kayıt sırasında hata oluştu.");
-
-      testSirasi += 1;
-      testAdiminiGoster();
-    } catch (err) {
-      hataGoster("testHata", err.message || "Sunucuya ulaşılamadı.");
-    } finally {
-      buton.disabled = false;
-      buton.textContent = "Yanıtı Kaydet ve İlerle";
-    }
-  });
-
   (async function baslat() {
     const kayitliKod = sessionStorage.getItem(OTURUM_ANAHTARI);
     if (kayitliKod) {
       try {
-        await akisiYonlendir(kayitliKod);
+        await oyunEkraniniYukle(kayitliKod);
         return;
       } catch {
         sessionStorage.removeItem(OTURUM_ANAHTARI);

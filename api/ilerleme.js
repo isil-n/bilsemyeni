@@ -1,4 +1,4 @@
-// Bu dosya öğrencinin ön/son test durumunu, açık aşamasını,
+// Bu dosya öğrencinin 5 aşamalı uygulamadaki açık aşamasını,
 // başarı puanını, rozetlerini ve son denemelerini döndürür.
 
 import {
@@ -21,13 +21,9 @@ export default async function handler(req, res) {
 
     const ogrenci = await ogrenciBulVeyaOlustur(kod);
 
-    const [denemeler, anketKaydi, sonAnketKaydi] = await Promise.all([
-      sb(
-        `denemeler?kod=eq.${encodeURIComponent(kod)}&order=olusturma.desc&limit=100&select=id,level,gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit,olusturma`
-      ),
-      sb(`anket_yanitlari?kod=eq.${encodeURIComponent(kod)}&select=id&limit=1`),
-      sb(`testler?kod=eq.${encodeURIComponent(kod)}&tur=eq.son&gorev_id=eq.son_anket&select=id&limit=1`),
-    ]);
+    const denemeler = await sb(
+      `denemeler?kod=eq.${encodeURIComponent(kod)}&order=olusturma.desc&limit=100&select=id,level,gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit,olusturma`
+    );
 
     const durum = asamaDurumunuHesapla(denemeler);
 
@@ -56,10 +52,6 @@ export default async function handler(req, res) {
         id,
         ...(ROZET_TANIMLARI[id] || { ad: id, aciklama: "" }),
       })),
-      anket_tamam: Boolean(anketKaydi && anketKaydi.length > 0),
-      on_test_tamam: Boolean(ogrenci.on_test_tamam),
-      son_test_tamam: Boolean(ogrenci.son_test_tamam),
-      son_anket_tamam: Boolean(sonAnketKaydi && sonAnketKaydi.length > 0),
       kriter_ortalamalari: kriterOrtalamalari,
       son_denemeler: (denemeler || []).slice(0, 10),
     });

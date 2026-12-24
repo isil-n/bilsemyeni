@@ -1,4 +1,4 @@
-// Bu dosya öğrencinin gönderdiği oyun promptunu Gemini API ile değerlendirir,
+// Bu dosya öğrencinin gönderdiği iyileştirilmiş promptu Gemini API ile değerlendirir,
 // 60 puan barajıyla sonraki aşamanın kilidini açar, rozet ve toplam puanı günceller.
 
 import {
@@ -52,10 +52,6 @@ export default async function handler(req, res) {
       return res.status(403).json({ hata: "Bu ekran yalnızca eğitim grubu öğrencileri içindir." });
     }
 
-    if (!ogrenci.on_test_tamam) {
-      return res.status(403).json({ hata: "Uygulamaya geçmeden önce ön testi tamamlamalısın." });
-    }
-
     // Öğrencinin önceki denemelerine bakarak hangi aşamaların açık olduğunu belirle
     const oncekiDenemeler = await sb(
       `denemeler?kod=eq.${encodeURIComponent(kod)}&select=gorev_id,puan_hedef,puan_baglam,puan_rol,puan_format,puan_kisit`
@@ -77,23 +73,18 @@ export default async function handler(req, res) {
       return res.status(429).json({ hata: "Günlük deneme sınırına (100) ulaştın. Yarın tekrar dene." });
     }
 
-    const aktifKriterler = ASAMA_KRITERLERI[gorev.asama] || ["hedef"];
+    const aktifKriterler = ASAMA_KRITERLERI[gorev.asama] || ASAMA_KRITERLERI[1];
     const guvenliPrompt = temizPrompt.replace(/<\/?ogrenci_promptu>/gi, "");
-
-    const ekBilgi =
-      gorev.tip === "direkt"
-        ? `TARGET AI OUTPUT: ${gorev.beklenenCevap}`
-        : `WEAK PROMPT: ${gorev.zayifPrompt}\nWEAK AI OUTPUT: ${gorev.zayifCevap}`;
 
     const { puanlar, geri_bildirim } = await geminiDegerlendir({
       systemInstruction: ANA_TALIMAT + levelEkiOlustur(gorev.asama),
-      userText: `TASK: ${gorev.metin}\n${ekBilgi}\n\n<ogrenci_promptu>\n${guvenliPrompt}\n</ogrenci_promptu>`,
+      userText: `TASK: ${gorev.metin}\nWEAK PROMPT: ${gorev.zayifPrompt}\nWEAK AI OUTPUT: ${gorev.zayifCevap}\n\n<ogrenci_promptu>\n${guvenliPrompt}\n</ogrenci_promptu>`,
       aktifKriterler,
     });
 
     const yeniKayit = {
       kod,
-      level: Math.min(5, gorev.asama),
+      level: gorev.asama,
       gorev_id: gorev.id,
       prompt: temizPrompt,
       puan_hedef: puanlar.hedef,
@@ -130,7 +121,7 @@ export default async function handler(req, res) {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({
-        level: Math.min(5, yeniDurum.acikAsama),
+        level: yeniDurum.acikAsama,
         toplam_puan: yeniToplamPuan,
         rozetler: tumRozetler,
       }),
