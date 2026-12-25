@@ -1,5 +1,5 @@
 <!-- Bu dosya Prompt Atölyesi'nin ortaokul seviyesine uygun, açık renkli tek sayfa arayüzüdür:
-     giriş, 5 aşamalı kilitli prompt geliştirme (zayıf prompt + zayıf yanıt -> eksiği bulup düzeltme),
+     giriş, 3 aşamalı kilitli prompt geliştirme (zayıf prompt + zayıf yanıt -> eksiği bulup düzeltme),
      anlık yapay zekâ geri bildirimi ve toplam başarı puanı ekranlarını içerir. -->
 <!DOCTYPE html>
 <html lang="tr">
@@ -238,7 +238,7 @@
     <p class="hata gizli" id="girisHata" role="alert"></p>
   </section>
 
-  <!-- 2) Ana Ekran (5 Aşamalı Uygulama) -->
+  <!-- 2) Ana Ekran (3 Aşamalı Uygulama) -->
   <section class="gizli" id="anaEkran">
     <div class="kart">
       <div class="ust-bar">
@@ -256,7 +256,7 @@
         </div>
         <div class="ozet-kutu">
           <div class="ozet-etiket">Tamamlanan</div>
-          <div class="ozet-deger" id="ozetTamamlanan">0 / 5</div>
+          <div class="ozet-deger" id="ozetTamamlanan">0 / 3</div>
         </div>
         <div class="ozet-kutu">
           <div class="ozet-etiket">Başarı Puanı</div>
@@ -385,7 +385,7 @@
 
     const mezun = $("mezunKutusu");
     if (ilerleme.tumu_tamam) {
-      mezun.textContent = `Tebrikler! 5 aşamayı da başarıyla tamamladın. Toplam Başarı Puanın: ${ilerleme.basari_puani} / 100.`;
+      mezun.textContent = `Tebrikler! 3 aşamayı da başarıyla tamamladın. Toplam Başarı Puanın: ${ilerleme.basari_puani} / 100.`;
       mezun.classList.remove("gizli");
     } else {
       mezun.classList.add("gizli");
@@ -537,7 +537,7 @@
 
       const kutlamaParcalari = [];
       if (veri.tumu_tamam) {
-        kutlamaParcalari.push(`Tebrikler! 5 aşamanın tamamını bitirdin. Toplam Başarı Puanın: ${veri.basari_puani} / 100.`);
+        kutlamaParcalari.push(`Tebrikler! 3 aşamanın tamamını bitirdin. Toplam Başarı Puanın: ${veri.basari_puani} / 100.`);
       } else if (veri.yeni_kilit_acildi) {
         kutlamaParcalari.push(`Harika! ${veri.deneme_puani} puan aldın ve Aşama ${veri.acik_asama} kilidi açıldı!`);
       } else if (veri.asama_gecti) {
